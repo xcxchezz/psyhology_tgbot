@@ -1,2 +1,11 @@
 .idea
 .env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+database.db
+*.db
+.env.*
+doc_*.env
