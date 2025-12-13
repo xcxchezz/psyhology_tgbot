@@ -24,9 +24,9 @@ def format_question(question: dict, question_num: int) -> str:
     text += f"📋 Блок: {question['block_name']}\n\n"
     text += f"{question['text']}\n\n"
     text += "Варианты ответов:\n"
-    text += f"а) {question['answers']['a']}\n"
-    text += f"б) {question['answers']['b']}\n"
-    text += f"в) {question['answers']['c']}\n"
+    text += f"а) {question['answers']['a']}\n\n"
+    text += f"б) {question['answers']['b']}\n\n"
+    text += f"в) {question['answers']['c']}\n\n"
     return text
 
 
@@ -35,10 +35,10 @@ def send_question(participant_id: int, question_id: int):
     if question_id >= TOTAL_QUESTIONS:
         complete_test(participant_id)
         return
-    
+
     question = QUESTIONS[question_id]
     question_text = format_question(question, question_id)
-    
+
     bot.send_message(
         participant_id,
         question_text,
@@ -49,7 +49,7 @@ def send_question(participant_id: int, question_id: int):
 def complete_test(participant_id: int):
     """Завершает тест и показывает результаты"""
     results = service.complete_test(participant_id)
-    
+
     if results:
         result_text = service.get_beautified_result(participant_id)
         bot.send_message(
@@ -83,8 +83,8 @@ def handle_start_test(message: Message):
     try:
         test_data = service.get_test_data(participant_id)
         current_question = test_data["current_question"]
-        
-        if not test_data["completed"] and current_question > 0 and current_question < TOTAL_QUESTIONS:
+
+        if not test_data["completed"] and 0 < current_question < TOTAL_QUESTIONS:
             # Продолжаем незавершенный тест
             bot.send_message(
                 participant_id,
@@ -105,11 +105,11 @@ def handle_answer(message: Message):
     """Обрабатывает ответы на вопросы теста"""
     participant_id = message.from_user.id
     answer_text = message.text
-    
+
     try:
         test_data = service.get_test_data(participant_id)
         current_question = test_data["current_question"]
-        
+
         if test_data["completed"]:
             bot.send_message(
                 participant_id,
@@ -117,11 +117,11 @@ def handle_answer(message: Message):
                 reply_markup=KeyboardManager.get_main_menu()
             )
             return
-        
+
         if current_question >= TOTAL_QUESTIONS:
             complete_test(participant_id)
             return
-        
+
         service.save_answer(participant_id, current_question, answer_text)
         next_question = current_question + 1
         send_question(participant_id, next_question)

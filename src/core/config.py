@@ -1,3 +1,6 @@
 import os
 
-DATABASE_PATH = os.getenv('DATABASE_PATH', 'database.db')
+from dotenv import load_dotenv
+
+load_dotenv()
+DATABASE_PATH = os.getenv('DATABASE_PATH')
