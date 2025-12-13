@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+from sqlalchemy.orm.attributes import flag_modified
 
 from src.module.participant.model import Participant
 
@@ -32,16 +33,17 @@ class ParticipantRepository:
         """Добавляет или заменяет поле в результатах теста участника"""
         stmt = select(Participant).where(Participant.id == participant_id)
         participant = self.session.execute(stmt).scalar_one_or_none()
-        
+
         if not participant:
             # Если участника нет, создаем его
             participant = Participant(id=participant_id, test_result={})
             self.session.add(participant)
-        
+
         # Инициализируем test_result если он None
         if participant.test_result is None:
             participant.test_result = {}
-        
+
+        flag_modified(participant, "test_result")
         # Обновляем или добавляем поле
         participant.test_result[field] = val
         self.session.commit()
@@ -50,10 +52,10 @@ class ParticipantRepository:
         """Получает значение поля из результатов теста участника"""
         stmt = select(Participant).where(Participant.id == participant_id)
         participant = self.session.execute(stmt).scalar_one_or_none()
-        
+
         if not participant or not participant.test_result:
             return None
-        
+
         return participant.test_result.get(field)
 
     def get_participant(self, participant_id: int) -> Participant | None:

@@ -40,13 +40,13 @@ class ParticipantService:
         test_result = self.repository.get_test_result(participant_id)
         if not test_result:
             test_result = {"answers": {}, "current_question": 0, "completed": False}
-        
+
         if "answers" not in test_result:
             test_result["answers"] = {}
-        
+
         test_result["answers"][question_id] = answer
         test_result["current_question"] = question_id + 1
-        
+
         self.repository.add_or_replace_result_field(participant_id, "answers", test_result["answers"])
         self.repository.add_or_replace_result_field(participant_id, "current_question", test_result["current_question"])
 
@@ -55,14 +55,14 @@ class ParticipantService:
         test_result = self.repository.get_test_result(participant_id)
         if not test_result or "answers" not in test_result:
             return None
-        
+
         answers = test_result["answers"]
         results = calculate_results(answers)
-        
+
         if results:
             self.repository.add_or_replace_result_field(participant_id, "completed", True)
             self.repository.add_or_replace_result_field(participant_id, "results", results)
-        
+
         return results
 
     def reset_test(self, participant_id: int):
@@ -77,14 +77,14 @@ class ParticipantService:
         test_result = self.repository.get_test_result(participant_id)
         if not test_result or not test_result.get("completed"):
             return None
-        
+
         results = test_result.get("results")
         if not results:
             answers = test_result.get("answers", {})
             results = calculate_results(answers)
             if results:
                 self.repository.add_or_replace_result_field(participant_id, "results", results)
-        
+
         if results:
             return format_result_text(results)
         return None
