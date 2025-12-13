@@ -1,3 +1,3 @@
 import os
 
-DATABASE_PATH = os.getenv('DATABASE_PATH')
+DATABASE_PATH = os.getenv('DATABASE_PATH', 'database.db')

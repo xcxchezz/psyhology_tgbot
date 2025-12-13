@@ -18,17 +18,18 @@ class KeyboardManager:
 
     @staticmethod
     def get_quiz_answers():
+        """Клавиатура для ответов на вопросы теста (а, б, в)"""
         markup = types.ReplyKeyboardMarkup(
             resize_keyboard=True,
-            row_width=2,
+            row_width=3,
             one_time_keyboard=True
         )
 
-        btn1 = types.KeyboardButton("1")
-        btn2 = types.KeyboardButton("2")
-        btn3 = types.KeyboardButton("3")
-        btn4 = types.KeyboardButton("4")
+        btn_a = types.KeyboardButton("а")
+        btn_b = types.KeyboardButton("б")
+        btn_c = types.KeyboardButton("в")
+        btn_cancel = types.KeyboardButton("Отменить тест")
 
-        markup.add(btn1, btn2, btn3, btn4)
-
+        markup.add(btn_a, btn_b, btn_c)
+        markup.add(btn_cancel)
         return markup
