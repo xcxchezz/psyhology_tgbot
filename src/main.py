@@ -1,9 +1,11 @@
 import os
+from random import randint
 
 import telebot
 from dotenv import load_dotenv
 from telebot.types import Message
 
+from src.core.config import STATIC_DIR
 from src.core.database import init_tables
 from src.core.dependencies import get_participant_service
 from src.core.keyboard import KeyboardManager
@@ -57,6 +59,11 @@ def complete_test(participant_id: int):
             result_text,
             reply_markup=KeyboardManager.get_main_menu()
         )
+        try:
+            with open(STATIC_DIR + f'img{randint(1, 10)}.png', 'rb') as photo:
+                bot.send_photo(participant_id, photo)
+        except FileNotFoundError:
+            print("Not found")
     else:
         bot.send_message(
             participant_id,
@@ -158,6 +165,11 @@ def handle_result(message: Message):
             )
         else:
             bot.send_message(participant_id, res, reply_markup=KeyboardManager.get_main_menu())
+            try:
+                with open(STATIC_DIR + f'img{randint(1, 10)}.png', 'rb') as photo:
+                    bot.send_photo(participant_id, photo)
+            except FileNotFoundError:
+                pass
     except Exception as e:
         handle_error(participant_id, str(e))
 
